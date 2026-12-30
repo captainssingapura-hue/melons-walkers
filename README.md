@@ -8,6 +8,10 @@ Nothing in the engine is built on this project; demos and games to come are buil
 - `walker-proxy`: a person's proxy, a plain figure of a score of pieces made from the sheet and nothing else. Every
   person, however fine, has one, and it is what the engine uses.
 
+- `walker-seed`: the stored seed, CC0 only: the standard body, its main sliders, its bones and weights; `SOURCE.md`
+  beside them says where each came from.
+- `walker-body`: a person made from the seed by a recipe (adults only), measured into their sheet, their skin as
+  meshes that bend to how their proxy is held.
 - `walker-walk`: that proxy walked by the engine as its bots are (a simple gait whose feet are not planted, in the
   air, on jets, seated and lying), and a walk on the engine's bench for umbrella objects, among a table, rooms, a spiral ramp and furniture to
   sit and lie on: `mvn -o -q -pl walker-walk exec:java`, `-Dwalker=woman`.

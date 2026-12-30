@@ -27,6 +27,10 @@
         <module>walker-sheet</module>
         <!-- a person's proxy: a plain figure of a few pieces, made from the sheet and nothing else -->
         <module>walker-proxy</module>
+        <!-- the stored seed: the standard body, its sliders, bones and weights, CC0 -->
+        <module>walker-seed</module>
+        <!-- people made from the seed by recipe, measured into their sheets, their skin as meshes that bend -->
+        <module>walker-body</module>
         <!-- a proxy walked by the engine: the figure that draws itself, and a walk of its own -->
         <module>walker-walk</module>
     </modules>
@@ -41,6 +45,16 @@
             <dependency>
                 <groupId>melons.innocent.walkers</groupId>
                 <artifactId>walker-proxy</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.walkers</groupId>
+                <artifactId>walker-seed</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.walkers</groupId>
+                <artifactId>walker-body</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <!-- the engine's: how big a body on two legs is; forms and meshes; the card -->

@@ -1,6 +1,10 @@
 package melons.innocent.walkers.walk;
 
 import com.example.fxsuite.vulkan.space.Vec3;
+import melons.innocent.walkers.body.Figure;
+import melons.innocent.walkers.body.Made;
+import melons.innocent.walkers.body.Measured;
+import melons.innocent.walkers.body.Recipe;
 import melons.innocent.walkers.proxy.Dress;
 import melons.innocent.walkers.proxy.HumanProxy;
 import melons.innocent.walkers.sheet.Usual;
@@ -9,7 +13,7 @@ import java.util.Locale;
 
 /**
  * Who a walk is walked as, by a word: the usual {@code man} or the usual {@code woman}, each as their proxy in plain
- * colours of their own.
+ * colours of their own, or as themselves, made from the seed by the usual recipe of their sex.
  *
  * @param word which, as a walk's option says it
  */
@@ -18,6 +22,14 @@ public record People(String word) {
     /** As {@code -Dwalker=} says: the man unless said. */
     public People() {
         this(System.getProperty("walker", "man"));
+    }
+
+    /** The person picked, made from the seed by {@code made} and measured, in their proxy's colours. */
+    public PersonFlier person(final Made made) {
+        final boolean female = proxy().sheet().name().contains("woman");
+        final Figure figure = made.figure(new Recipe(female));
+        return new PersonFlier(figure, new Measured(figure).sheet(female ? "the made woman" : "the made man"),
+                proxy().dress());
     }
 
     /** The proxy picked; a word that is neither is refused. */

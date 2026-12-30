@@ -20,6 +20,10 @@
             <artifactId>walker-proxy</artifactId>
         </dependency>
         <dependency>
+            <groupId>melons.innocent.walkers</groupId>
+            <artifactId>walker-body</artifactId>
+        </dependency>
+        <dependency>
             <groupId>com.example.fxsuite.vulkan</groupId>
             <artifactId>vk-render</artifactId>
         </dependency>
