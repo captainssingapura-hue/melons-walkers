@@ -1,2 +1,14 @@
 # melons-walkers
-A dedicated repo for walkers
+
+Human figures for the melons' worlds: made here, and drawn and moved by the engine (innocent-melons) as any figure is.
+Nothing in the engine is built on this project; demos and games to come are built on both.
+
+- `walker-sheet`: a person's sheet, the figures an engine goes by (heights of joints and eyes, lengths, widths), and
+  the usual woman's and man's.
+- `walker-proxy`: a person's proxy, a plain figure of a score of pieces made from the sheet and nothing else. Every
+  person, however fine, has one, and it is what the engine uses.
+
+To come: the stored seed (a free body, its sliders, bones and skins, CC0 only), people made from it by recipe and held
+to their sheets, and clothes designed in code.
+
+It builds on the engine's installed parts: install innocent-melons first, then `mvn -o install` here.
