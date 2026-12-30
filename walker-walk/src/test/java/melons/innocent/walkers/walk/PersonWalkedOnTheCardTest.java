@@ -102,6 +102,8 @@ class PersonWalkedOnTheCardTest {
         Files.createDirectories(folder);
         final List<PersonFlier> fliers = new ArrayList<>();
         final List<Flier> told = new ArrayList<>();
+        add(fliers, told, "woman", -900, new Said(true, Optional.empty()), new Vec3(0, 0, 0), 0, 0);
+        add(fliers, told, "man", -750, new Said(true, Optional.empty()), new Vec3(0, 0, 0), 0, 0);
         add(fliers, told, "man", -500, new Said(true, Optional.empty()), new Vec3(0, 0, 150), 0, 42);
         add(fliers, told, "woman", -300, new Said(true, Optional.empty()), new Vec3(0, 0, 640), 0, 52);
         add(fliers, told, "man", -100, new Said(false, Optional.empty()), new Vec3(0, 200, 100), 0, 0);
@@ -113,6 +115,8 @@ class PersonWalkedOnTheCardTest {
         final Map<String, Camera> shots = new LinkedHashMap<>();
         shots.put("people-walked", new Orbit(new Vec3(0, 80, 0), 115, 10, 1250).camera(22, 10));
         shots.put("people-close", new Orbit(new Vec3(-400, 95, 60), 150, 4, 520).camera(26, 10));
+        shots.put("people-standing", new Orbit(new Vec3(-825, 90, 0), 165, 4, 520).camera(22, 10));
+        shots.put("people-standing-behind", new Orbit(new Vec3(-825, 90, 0), -20, 8, 520).camera(22, 10));
         shots.put("people-faces", new Orbit(new Vec3(-400, 150, 60), 160, 2, 330).camera(16, 10));
         final Vec3 grey = new Vec3(0.69, 0.69, 0.69);
         try (Card card = new Card(); Canvas canvas = card.canvas(WIDTH, HEIGHT)) {

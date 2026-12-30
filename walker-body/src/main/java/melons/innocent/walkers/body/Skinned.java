@@ -32,6 +32,9 @@ import java.util.Map;
 public record Skinned(Figure figure, HumanSheet sheet, boolean female) {
 
     private static final double TINY = 0.001;
+    /** How far beside the hips a hanging hand's wrist is kept, and the most an arm is held out for it, as a sine. */
+    private static final double CLEAR = 7;
+    private static final double MOST = 0.3;
     private static final long MANY = 1L << 24;
 
     /**
@@ -111,11 +114,19 @@ public record Skinned(Figure figure, HumanSheet sheet, boolean female) {
         return pose;
     }
 
-    /** What turns an arm, held out as the standard body holds it, about its shoulder to hang straight down. */
+    /**
+     * What turns an arm, held out as the standard body holds it, about its shoulder to hang: straight down, or as
+     * far out to its side as brings the hand clear of the hips and the thigh, which on many a body are wider than
+     * the shoulders' joints.
+     */
     private Mat4 hung(final String shoulder, final String wrist) {
         final Vec3 from = figure.head(shoulder);
-        final Vec3 along = figure.head(wrist).minus(from).unit();
-        final Vec3 down = new Vec3(0, -1, 0);
+        final Vec3 reach = figure.head(wrist).minus(from);
+        final Vec3 along = reach.unit();
+        final double clear = Math.max(sheet.widths().pelvis(), sheet.widths().hips() + sheet.thick().thigh()) / 2
+                + CLEAR;
+        final double out = Math.max(0, Math.min(MOST, (clear - Math.abs(from.x())) / reach.length()));
+        final Vec3 down = new Vec3(Math.signum(from.x()) * out, -Math.sqrt(1 - out * out), 0);
         final Vec3 about = along.cross(down);
         if (about.length() < 1e-9) {
             return new Mat4();

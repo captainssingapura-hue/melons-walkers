@@ -71,8 +71,8 @@ class FigureTest {
         final List<Mat4> pose = skinned.pose(joints.bones(new Held()), false);
         assertEquals(figure.standard().bones().size(), pose.size());
         final Vec3 wrist = joints.moved(pose.get(figure.standard().bone("wrist.L")), figure.head("wrist.L"));
-        assertEquals(sheet.wrists(), wrist.y(), 4, "the wrist hangs where the sheet says, but for the elbow's bend");
-        assertEquals(figure.head("upperarm01.L").x(), wrist.x(), 1.5, "under its shoulder");
+        assertEquals(sheet.wrists(), wrist.y(), 6, "the wrist hangs where the sheet says, but for the elbow's bend");
+        assertTrue(wrist.x() < -sheet.widths().pelvis() / 2 - 3 && wrist.x() > -40, "beside the hips: " + wrist.x());
         final Vec3 knee = joints.moved(pose.get(figure.standard().bone("lowerleg01.R")),
                 figure.head("lowerleg01.R"));
         assertEquals(0, knee.minus(figure.head("lowerleg01.R")).length(), 1e-9, "the legs as they stand");
