@@ -35,7 +35,9 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
 
@@ -108,7 +110,10 @@ class PersonWalkedOnTheCardTest {
                 0)), 30))), new Vec3(0, 0, 0), 0, 0);
         add(fliers, told, "woman", 500, new Said(false, Optional.of(new Reposed(true, new Mat4(new Vec3(500, 30,
                 0)), 0))), new Vec3(0, 0, 0), 0, 0);
-        final Camera camera = new Orbit(new Vec3(0, 80, 0), 115, 10, 1250).camera(40, 10);
+        final Map<String, Camera> shots = new LinkedHashMap<>();
+        shots.put("people-walked", new Orbit(new Vec3(0, 80, 0), 115, 10, 1250).camera(22, 10));
+        shots.put("people-close", new Orbit(new Vec3(-400, 95, 60), 150, 4, 520).camera(26, 10));
+        shots.put("people-faces", new Orbit(new Vec3(-400, 150, 60), 160, 2, 330).camera(16, 10));
         final Vec3 grey = new Vec3(0.69, 0.69, 0.69);
         try (Card card = new Card(); Canvas canvas = card.canvas(WIDTH, HEIGHT)) {
             final Laid laid = new Laid().asking(card.rays());
@@ -122,6 +127,8 @@ class PersonWalkedOnTheCardTest {
                     ((Said) told.get(which).ground()).strode = strides.get(which) * fliers.get(which).share();
                     fliers.get(which).readied(told.get(which));
                 }
+                for (final Map.Entry<String, Camera> shot : shots.entrySet()) {
+                final Camera camera = shot.getValue();
                 final Consumer<Pass> standing = pass -> {
                     for (int which = 0; which < fliers.size(); which++) {
                         fliers.get(which).drawn(pass, camera, told.get(which));
@@ -139,7 +146,8 @@ class PersonWalkedOnTheCardTest {
                 shadows.drawn(canvas, day.sky(), new Framed(laid, camera, day.light()), Shadowing.RAYS,
                         new Beam(new Vec3(0, 0, 0), day.light().sunTowards(), 1600, 1600), standing, all);
                 ImageIO.write(new Picture(canvas.width(), canvas.pixels()).image(), "png",
-                        folder.resolve("people-walked.png").toFile());
+                        folder.resolve(shot.getKey() + ".png").toFile());
+                }
                 fliers.forEach(PersonFlier::uncarded);
             }
             assertEquals(List.of(), card.heard(), "the validation layer has nothing to say");

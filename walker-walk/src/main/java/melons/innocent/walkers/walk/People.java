@@ -6,6 +6,7 @@ import melons.innocent.walkers.body.Made;
 import melons.innocent.walkers.body.Measured;
 import melons.innocent.walkers.body.Recipe;
 import melons.innocent.walkers.proxy.Dress;
+import melons.innocent.walkers.seed.Seed;
 import melons.innocent.walkers.proxy.HumanProxy;
 import melons.innocent.walkers.sheet.Usual;
 
@@ -28,8 +29,9 @@ public record People(String word) {
     public PersonFlier person(final Made made) {
         final boolean female = proxy().sheet().name().contains("woman");
         final Figure figure = made.figure(new Recipe(female));
-        return new PersonFlier(figure, new Measured(figure).sheet(female ? "the made woman" : "the made man"),
-                proxy().dress());
+        final String skin = System.getProperty("walker.skin", female ? "young_caucasian_female" : "young_asian_male");
+        return new PersonFlier(figure, new Measured(figure).sheet(female ? "the made woman" : "the made man"), female,
+                new Seed().picture("skins/" + skin + ".jpg"), proxy().dress());
     }
 
     /** The proxy picked; a word that is neither is refused. */

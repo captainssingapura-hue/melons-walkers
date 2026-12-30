@@ -12,6 +12,7 @@ import melons.innocent.walkers.proxy.Sort;
 import melons.innocent.walkers.sheet.HumanSheet;
 
 import java.util.ArrayList;
+import java.util.BitSet;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
@@ -19,16 +20,19 @@ import java.util.Map;
 
 /**
  * A made body's skin as meshes that bend, and how its bones are moved when the person holds themselves some way.
- * The skin is in three sorts, each one plain colour: bare skin, and what is painted on it for a vest and for shorts,
- * the same skin and no cloth. Every point follows the bones of the standard body that move it; and each of those is
+ * The skin is in sorts: bare skin, which wears a skin's picture, and the least that is always covered
+ * ({@link Covering}), briefs and for a woman a band, the same skin in a plain colour and no cloth, so nothing is
+ * under them. Every point follows the bones of the standard body that move it; and each of those is
  * moved as the bone of the person's proxy it goes with, the arms first let hang as a person standing has them.
  *
  * @param figure the body
- * @param sheet  its sheet, which says where its vest and shorts end
+ * @param sheet  its sheet
+ * @param female whether a woman's body, which has a band besides
  */
-public record Skinned(Figure figure, HumanSheet sheet) {
+public record Skinned(Figure figure, HumanSheet sheet, boolean female) {
 
     private static final double TINY = 0.001;
+    private static final long MANY = 1L << 24;
 
     /**
      * One sort of the skin.
@@ -40,23 +44,29 @@ public record Skinned(Figure figure, HumanSheet sheet) {
     public record Part(Sort sort, Mesh mesh, List<Follows> follows) {
     }
 
-    /** The skin, a mesh a sort. */
+    /** The skin, a mesh a sort; each point says where on a skin's picture it is, across and then up. */
     public List<Part> parts() {
-        final Measured measured = new Measured(figure);
+        final Standard standard = figure.standard();
+        final Covering covering = new Covering(standard);
+        final BitSet briefs = covering.briefs();
+        final BitSet band = female ? covering.band() : new BitSet();
         final Map<Sort, Forming> forming = new EnumMap<>(Sort.class);
-        final Map<Sort, Map<Integer, Integer>> placed = new EnumMap<>(Sort.class);
+        final Map<Sort, Map<Long, Integer>> placed = new EnumMap<>(Sort.class);
         final Map<Sort, List<Follows>> following = new EnumMap<>(Sort.class);
-        for (final int[] face : figure.standard().faces()) {
-            final Sort sort = sort(face, measured);
+        for (int number = 0; number < standard.faces().size(); number++) {
+            final int[] face = standard.faces().get(number);
+            final int[] places = standard.pictured().get(number);
+            final Sort sort = briefs.get(number) ? Sort.BOTTOM : band.get(number) ? Sort.TOP : Sort.SKIN;
             final Forming into = forming.computeIfAbsent(sort, any -> new Forming(new Vec3(0, figure.tall() / 2, 0)));
-            final Map<Integer, Integer> known = placed.computeIfAbsent(sort, any -> new HashMap<>());
+            final Map<Long, Integer> known = placed.computeIfAbsent(sort, any -> new HashMap<>());
             final List<Follows> its = following.computeIfAbsent(sort, any -> new ArrayList<>());
             final int[] corners = new int[face.length];
             for (int corner = 0; corner < face.length; corner++) {
                 final int point = face[corner];
-                corners[corner] = known.computeIfAbsent(point, any -> {
+                final double[] place = standard.place(places[corner]);
+                corners[corner] = known.computeIfAbsent(point * MANY + places[corner], any -> {
                     its.add(follows(point));
-                    return into.point(figure.at(point), figure.facing(point), figure.at(point));
+                    return into.point(figure.at(point), figure.facing(point), new Vec3(place[0], place[1], 0));
                 });
             }
             for (int corner = 1; corner + 1 < corners.length; corner++) {
@@ -76,23 +86,6 @@ public record Skinned(Figure figure, HumanSheet sheet) {
             shares.add(figure.standard().shares(point)[which]);
         }
         return new Follows(bones, shares);
-    }
-
-    /** Which sort a face of the skin is: shorts from the waist to the middle of the thighs, a vest over the trunk. */
-    private Sort sort(final int[] face, final Measured measured) {
-        double high = 0;
-        for (final int point : face) {
-            high += figure.at(point).y() / face.length;
-        }
-        final Bone bone = measured.by(face[0]);
-        final double hips = sheet.heights().hips();
-        final double belt = hips + 0.2 * (sheet.heights().shoulders() - hips);
-        final boolean trunk = bone == Bone.PELVIS || bone == Bone.CHEST;
-        final boolean thigh = bone == Bone.LEFT_THIGH || bone == Bone.RIGHT_THIGH;
-        if ((trunk || thigh) && high < belt && high > (hips + sheet.heights().knees()) / 2) {
-            return Sort.BOTTOM;
-        }
-        return trunk && high >= belt ? Sort.TOP : Sort.SKIN;
     }
 
     /**

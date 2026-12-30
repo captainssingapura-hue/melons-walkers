@@ -19,6 +19,8 @@ public final class Standard {
 
     private final double[] base;
     private final List<int[]> faces = new ArrayList<>();
+    private final List<int[]> pictured = new ArrayList<>();
+    private final List<double[]> places = new ArrayList<>();
     private final List<String> bones = new ArrayList<>();
     private final Map<String, Integer> numbered = new HashMap<>();
     private final List<int[]> heads = new ArrayList<>();
@@ -36,11 +38,14 @@ public final class Standard {
             if (row[0].equals("v")) {
                 points.add(new double[] {Double.parseDouble(row[1]), Double.parseDouble(row[2]),
                     Double.parseDouble(row[3])});
+            } else if (row[0].equals("vt")) {
+                places.add(new double[] {Double.parseDouble(row[1]), Double.parseDouble(row[2])});
             } else if (row[0].equals("g")) {
                 group = row[1];
             } else if (row[0].equals("f") && group.equals("body")) {
-                final int[] face = face(row);
+                final int[] face = face(row, false);
                 faces.add(face);
+                pictured.add(face(row, true));
                 for (final int point : face) {
                     highest = Math.max(highest, point);
                 }
@@ -64,12 +69,13 @@ public final class Standard {
         }
     }
 
-    /** A face's points, from "f 1/1 2/2 3/3 4/4", which counts from one. */
-    private int[] face(final String[] row) {
+    /** A face's points, or their places on a picture, from "f 1/1 2/2 3/3 4/4", which counts from one. */
+    private int[] face(final String[] row, final boolean places) {
         final int[] face = new int[row.length - 1];
         for (int corner = 1; corner < row.length; corner++) {
             final int stroke = row[corner].indexOf('/');
-            face[corner - 1] = Integer.parseInt(stroke < 0 ? row[corner] : row[corner].substring(0, stroke)) - 1;
+            final String word = places ? row[corner].substring(stroke + 1) : row[corner].substring(0, stroke);
+            face[corner - 1] = Integer.parseInt(word) - 1;
         }
         return face;
     }
@@ -128,6 +134,21 @@ public final class Standard {
     /** The skin's faces, each its points going round. */
     public List<int[]> faces() {
         return faces;
+    }
+
+    /** For each of the skin's faces, in their order, which place on a skin's picture each of its corners has. */
+    public List<int[]> pictured() {
+        return pictured;
+    }
+
+    /** The place numbered {@code place} on a skin's picture: across it from its left, and up it from its foot. */
+    public double[] place(final int place) {
+        return places.get(place);
+    }
+
+    /** Where the point numbered {@code point} is on the standard body, one of its three numbers. */
+    public double at(final int point, final int way) {
+        return base[3 * point + way];
     }
 
     /** The bones' names, a parent always before its children. */

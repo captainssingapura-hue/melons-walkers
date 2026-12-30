@@ -18,8 +18,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * People made from the seed, with no card. The usual man and woman stand on the floor, as tall as a grown person,
  * left on the left; their skin faces outward; their sheet has nothing wrong with it and has their joints where
- * their bones begin; their skin is every face of the standard body's, in three sorts; and standing, their arms hang
- * with the wrists where the sheet says. Nobody under age is made.
+ * their bones begin; their skin is every face of the standard body's, in three sorts, each point with its place on
+ * a skin's picture; and standing, their arms hang with the wrists where the sheet says. Nobody under age is made.
  */
 class FigureTest {
 
@@ -55,12 +55,14 @@ class FigureTest {
     void theSkinIsEveryFaceInThreeSortsAndStandingTheArmsHang() {
         final Figure figure = made.figure(new Recipe(true));
         final HumanSheet sheet = new Measured(figure).sheet("a woman");
-        final Skinned skinned = new Skinned(figure, sheet);
+        final Skinned skinned = new Skinned(figure, sheet, true);
         final List<Skinned.Part> parts = skinned.parts();
         assertEquals(3, parts.size());
         int triangles = 0;
         for (final Skinned.Part part : parts) {
             assertEquals(part.mesh().points().size(), part.follows().size(), "a following to each point");
+            part.mesh().ons().forEach(on -> assertTrue(on.x() >= 0 && on.x() <= 1 && on.y() >= 0 && on.y() <= 1,
+                    "a place on a skin's picture"));
             triangles += part.mesh().triangles();
         }
         final int wanted = figure.standard().faces().stream().mapToInt(face -> face.length - 2).sum();

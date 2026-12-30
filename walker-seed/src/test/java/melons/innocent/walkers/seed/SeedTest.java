@@ -19,6 +19,7 @@ class SeedTest {
         assertTrue(seed.has("body/sliders/macrodetails/universal-female-young-averagemuscle-averageweight.target.gz"));
         assertEquals(4, seed.rows("body/sliders/macrodetails/universal-female-young-maxmuscle-averageweight"
                 + ".target.gz").getFirst().length, "a point's number and how far it moves, three ways");
+        assertEquals(2_048, seed.picture("skins/young_asian_female.jpg").width());
         assertFalse(seed.has("body/nothing"));
         assertThrows(IllegalArgumentException.class, () -> seed.rows("body/nothing"));
     }

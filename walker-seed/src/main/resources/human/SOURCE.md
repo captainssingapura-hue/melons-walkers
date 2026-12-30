@@ -8,6 +8,10 @@ The files under `body/` are the standard body of MakeHuman, as the MPFB add-on (
 - `bones.txt` and `weights.txt.gz`: the standard skeleton, each bone's ends as the middle of some of the body's
   points, and how much each bone moves each point, written out as text from MPFB's default rig.
 
+The pictures under `skins/` are the skins of MakeHuman's system assets pack, each listed there as by
+`makehuman_system` under CC0, here as JPEG pictures 2,048 points square:
+https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html
+
 MPFB's licence file puts its base mesh, its targets and its rigs under CC0 1.0:
 https://github.com/makehumancommunity/mpfb2/blob/master/LICENSE.md
 
