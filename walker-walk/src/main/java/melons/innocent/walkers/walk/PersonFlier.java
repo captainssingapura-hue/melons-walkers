@@ -52,7 +52,7 @@ public final class PersonFlier implements SelfDrawn {
     private static final double BLOOD_RED = 1.0;
     private static final double BLOOD_GREEN = 0.3;
     private static final double BLOOD_BLUE = 0.2;
-    private static final double TURNS = 4.5;
+    private static final double TURNS = 1.5;
     private static final double THROUGH = 0.5;
 
 
@@ -116,6 +116,8 @@ public final class PersonFlier implements SelfDrawn {
                 .scaled(on.along().times(falls.times(-1).most(new Real(0))).times(THROUGH));
         bare = Optional.of(new Looked(card, new Look(pictured, new Surface(soft, List.of(),
                 new Colour(SHEEN, SHEEN, SHEEN), 14).glowing(through, 1).asLight()
+                // light spreads under skin: said beside its colour, for whoever makes the picture to spread
+                .scattering(1)
                 // skin is a little oily: seen at a glance it mirrors the sky faintly, which rims a cheek and a shoulder
                 .mirroring(new Colour(0.01, 0.01, 0.01)).glancing(new Colour(0.2, 0.2, 0.22)))));
         worn = Optional.of(card.print(new Layers(skin.width(), skin.height(), List.of(skin.points()))));

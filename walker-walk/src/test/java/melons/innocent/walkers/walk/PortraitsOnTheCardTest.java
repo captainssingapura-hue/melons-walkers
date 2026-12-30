@@ -25,7 +25,10 @@ import com.example.fxsuite.vulkan.term.Tint;
 import com.example.fxsuite.vulkan.view.Beam;
 import com.example.fxsuite.vulkan.view.Camera;
 import com.example.fxsuite.vulkan.view.Orbit;
+import com.example.fxsuite.vulkan.bench.Asked;
+import com.example.fxsuite.vulkan.bench.Developing;
 import com.example.fxsuite.vulkan.worked.Daylight;
+import com.example.fxsuite.vulkan.worked.Truly;
 import com.example.fxsuite.vulkan.worked.Picture;
 import melons.innocent.walkers.body.Made;
 import org.junit.jupiter.api.Test;
@@ -147,6 +150,30 @@ class PortraitsOnTheCardTest {
                         new Beam(new Vec3(0, 0, 0), day.light().sunTowards(), 1600, 1600), standing, all);
                 ImageIO.write(new Picture(canvas.width(), canvas.pixels()).image(), "png",
                         folder.resolve(shot.getKey() + ".png").toFile());
+                }
+                // and truly lit, a face close to, as it is and with its light spread under the skin
+                final Daylight truly = new Truly().set(day.light().sunHigh(), day.light().sunRound(), false);
+                final Camera close = new Orbit(new Vec3(225, 163, 6), 160, 0, 48).camera(22, 5);
+                try (Developing developing = new Developing(card)) {
+                    for (final boolean spread : List.of(false, true)) {
+                        developing.told(canvas, new Asked.Brightness(true, true, 0, 0), truly.light());
+                        if (spread) {
+                            developing.spreading(close, canvas.height());
+                        } else {
+                            developing.unspread();
+                        }
+                        final Consumer<Pass> standing = pass -> {
+                            for (int which = 0; which < fliers.size(); which++) {
+                                fliers.get(which).drawn(pass, close, told.get(which));
+                            }
+                        };
+                        shadows.drawn(canvas, truly.sky(), new Framed(laid, close, truly.light()).brightened(true),
+                                Shadowing.RAYS, new Beam(new Vec3(0, 0, 0), truly.light().sunTowards(), 1600, 1600),
+                                standing, standing.andThen(Pass::laidOver));
+                        ImageIO.write(new Picture(canvas.width(), canvas.pixels()).image(), "png",
+                                folder.resolve("portraits-bright-" + (spread ? "spread" : "plain") + ".png").toFile());
+                    }
+                    developing.told(canvas, new Asked.Brightness(), truly.light());
                 }
                 fliers.forEach(PersonFlier::uncarded);
             }
