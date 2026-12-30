@@ -24,6 +24,10 @@
             <artifactId>walker-body</artifactId>
         </dependency>
         <dependency>
+            <groupId>melons.innocent.walkers</groupId>
+            <artifactId>walker-skeleton</artifactId>
+        </dependency>
+        <dependency>
             <groupId>com.example.fxsuite.texture</groupId>
             <artifactId>tx-materials</artifactId>
         </dependency>

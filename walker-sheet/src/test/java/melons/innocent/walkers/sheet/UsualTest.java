@@ -36,7 +36,7 @@ class UsualTest {
         final HumanSheet man = new Usual().man();
         final HumanSheet wrong = new HumanSheet("nobody", man.tall(),
                 new HumanSheet.Heights(164.5, 150, 144, 40, 49.5, 8), man.lengths(), man.widths(), man.head(),
-                man.thick());
+                man.thick(), man.kind());
         assertFalse(wrong.problems().isEmpty(), "its hips under its knees");
     }
 }

@@ -5,7 +5,6 @@ import com.example.fxsuite.vulkan.form.Forming;
 import com.example.fxsuite.vulkan.form.Mesh;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Sized;
-import com.example.fxsuite.vulkan.space.Turned;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.walkers.proxy.Bone;
 import melons.innocent.walkers.proxy.Sort;
@@ -23,7 +22,7 @@ import java.util.Map;
  * The skin is in sorts: bare skin, which wears a skin's picture, and the least that is always covered
  * ({@link Covering}), briefs and for a woman a band, the same skin in a plain colour and no cloth, so nothing is
  * under them. Every point follows the bones of the standard body that move it; and each of those is
- * moved as the bone of the person's proxy it goes with, the arms first let hang as a person standing has them.
+ * moved as the bone of the person's proxy it goes with.
  *
  * @param figure the body
  * @param sheet  its sheet
@@ -32,9 +31,6 @@ import java.util.Map;
 public record Skinned(Figure figure, HumanSheet sheet, boolean female) {
 
     private static final double TINY = 0.001;
-    /** How far beside the hips a hanging hand's wrist is kept, and the most an arm is held out for it, as a sine. */
-    private static final double CLEAR = 7;
-    private static final double MOST = 0.3;
     private static final long MANY = 1L << 24;
 
     /**
@@ -93,45 +89,17 @@ public record Skinned(Figure figure, HumanSheet sheet, boolean female) {
 
     /**
      * Every bone of the standard body, in their order, moved as {@code held} moves the proxy's bone it goes with;
-     * the head drawn in to nothing where it is to be left out.
+     * the head and neck drawn in to nothing where they are to be left out.
      */
     public List<Mat4> pose(final Map<Bone, Mat4> held, final boolean headless) {
         final Bound bound = new Bound();
-        final Mat4 left = hung("upperarm01.L", "wrist.L");
-        final Mat4 right = hung("upperarm01.R", "wrist.R");
         final Vec3 neck = new Vec3(0, sheet.heights().neck(), 0);
         final Mat4 gone = new Mat4(neck).times(new Sized(TINY).matrix()).times(new Mat4(neck.times(-1)));
         final List<Mat4> pose = new ArrayList<>();
         for (final String name : figure.standard().bones()) {
             final Bone by = bound.by(name);
-            final Mat4 moved = held.get(by);
-            if (bound.ofAnArm(by)) {
-                pose.add(moved.times(by == Bone.LEFT_UPPER_ARM || by == Bone.LEFT_FOREARM ? left : right));
-            } else {
-                pose.add(headless && by == Bone.HEAD ? moved.times(gone) : moved);
-            }
+            pose.add(headless && by == Bone.HEAD ? held.get(by).times(gone) : held.get(by));
         }
         return pose;
-    }
-
-    /**
-     * What turns an arm, held out as the standard body holds it, about its shoulder to hang: straight down, or as
-     * far out to its side as brings the hand clear of the hips and the thigh, which on many a body are wider than
-     * the shoulders' joints.
-     */
-    private Mat4 hung(final String shoulder, final String wrist) {
-        final Vec3 from = figure.head(shoulder);
-        final Vec3 reach = figure.head(wrist).minus(from);
-        final Vec3 along = reach.unit();
-        final double clear = Math.max(sheet.widths().pelvis(), sheet.widths().hips() + sheet.thick().thigh()) / 2
-                + CLEAR;
-        final double out = Math.max(0, Math.min(MOST, (clear - Math.abs(from.x())) / reach.length()));
-        final Vec3 down = new Vec3(Math.signum(from.x()) * out, -Math.sqrt(1 - out * out), 0);
-        final Vec3 about = along.cross(down);
-        if (about.length() < 1e-9) {
-            return new Mat4();
-        }
-        return new Turned(about, Math.toDegrees(Math.acos(Math.max(-1, Math.min(1, along.dot(down))))))
-                .matrix(from);
     }
 }

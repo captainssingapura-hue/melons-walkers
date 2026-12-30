@@ -1,15 +1,13 @@
 package melons.innocent.walkers.walk;
 
 import com.example.fxsuite.vulkan.space.Vec3;
-import melons.innocent.walkers.body.Figure;
 import melons.innocent.walkers.body.Made;
-import melons.innocent.walkers.body.Measured;
-import melons.innocent.walkers.body.Recipe;
 import melons.innocent.walkers.proxy.Dress;
-import melons.innocent.walkers.seed.Seed;
 import melons.innocent.walkers.proxy.HumanProxy;
+import melons.innocent.walkers.sheet.Humans;
 import melons.innocent.walkers.sheet.Usual;
 
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -25,13 +23,10 @@ public record People(String word) {
         this(System.getProperty("walker", "man"));
     }
 
-    /** The person picked, made from the seed by {@code made} and measured, in their proxy's colours. */
+    /** The person picked, the usual of their sex, made from the seed by {@code made} and measured. */
     public PersonFlier person(final Made made) {
-        final boolean female = proxy().sheet().name().contains("woman");
-        final Figure figure = made.figure(new Recipe(female));
-        final String skin = System.getProperty("walker.skin", female ? "young_caucasian_female" : "young_asian_male");
-        return new PersonFlier(figure, new Measured(figure).sheet(female ? "the made woman" : "the made man"), female,
-                new Seed().picture("skins/" + skin + ".jpg"), proxy().dress());
+        final List<Cast> all = new Variations().all();
+        return all.get(proxy().sheet().kind().equals(new Humans.Female()) ? 1 : 0).person(made);
     }
 
     /** The proxy picked; a word that is neither is refused. */

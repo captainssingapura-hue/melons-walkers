@@ -12,6 +12,7 @@ import com.example.fxsuite.vulkan.render.Shaped;
 import com.example.fxsuite.vulkan.shade.Laid;
 import com.example.fxsuite.vulkan.shade.Look;
 import com.example.fxsuite.vulkan.term.Surface;
+import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.term.Colour;
 import com.example.fxsuite.vulkan.term.Pictured;
@@ -30,6 +31,7 @@ import melons.innocent.walkers.seed.Seed;
 import melons.innocent.walkers.proxy.HumanProxy;
 import melons.innocent.walkers.proxy.Sort;
 import melons.innocent.walkers.sheet.HumanSheet;
+import melons.innocent.walkers.skeleton.Walk;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -52,27 +54,34 @@ public final class PersonFlier implements SelfDrawn {
     private final List<Sort> sorts = new ArrayList<>();
     private final List<Shaped> shapes = new ArrayList<>();
     private final Seed.Pixels skin;
+    private Optional<Carried.Held> held = Optional.empty();
     private Optional<Looked> look = Optional.empty();
     private Optional<Looked> bare = Optional.empty();
     private Optional<Print> worn = Optional.empty();
     private Optional<Looked> leafy = Optional.empty();
     private Optional<Shaped> leaves = Optional.empty();
     private final Leafed leafed;
+    private final Figure figure;
+    private final List<Feature> features;
+    private Optional<Featured> featured = Optional.empty();
     /** The green of the leaves worn, and the dark green of what is always covered under them. */
     private final Vec3 leaf = new Vec3(0.3, 0.52, 0.19);
     private final Vec3 under = new Vec3(0.1, 0.2, 0.08);
 
     /**
      * The person whose body is {@code figure}, measured into {@code sheet}, a woman's where {@code female}, wearing
-     * the picture {@code skin} on their bare skin and {@code dress}'s colours on what is always covered.
+     * the picture {@code skin} on their bare skin, their proxy in {@code dress}'s colours, walking by {@code walk},
+     * with {@code features} fitted: eyes, hair and so on.
      */
     public PersonFlier(final Figure figure, final HumanSheet sheet, final boolean female, final Seed.Pixels skin,
-                       final Dress dress) {
+                       final Dress dress, final Walk walk, final List<Feature> features) {
+        this.figure = figure;
+        this.features = List.copyOf(features);
         this.skinned = new Skinned(figure, sheet, female);
         this.skin = skin;
         this.leafed = new Leafed(figure, female);
         this.dress = dress;
-        this.proxy = new ProxyFlier(new HumanProxy(sheet, dress));
+        this.proxy = new ProxyFlier(new HumanProxy(sheet, dress), walk);
     }
 
     /** How big the engines that move them are to take them, of their full size. */
@@ -89,6 +98,7 @@ public final class PersonFlier implements SelfDrawn {
         bare = Optional.of(new Looked(card, new Look(pictured, new Surface(new Pictured(0, on.across(),
                 new Real(1).less(on.up())).colour(), List.of(), new Colour(SHEEN, SHEEN, SHEEN), 14))));
         worn = Optional.of(card.print(new Layers(skin.width(), skin.height(), List.of(skin.points()))));
+        featured = Optional.of(new Featured(card, laid, figure, features));
         final Skinned.Part garment = leafed.part();
         leafy = Optional.of(new Looked(card, new Look(laid, new Shades().of(new Materials.LeafBlade()))));
         leaves = Optional.of(new Shaped(card, new Bending(laid.point(), garment.mesh(), garment.follows())));
@@ -102,21 +112,29 @@ public final class PersonFlier implements SelfDrawn {
     @Override
     public void readied(final Flier flier) {
         if (look.isPresent()) {
-            final var pose = skinned.pose(proxy.bones(flier), flier.headless());
+            // held once here, before the picture: what is drawn then stands as this found it
+            held = Optional.of(proxy.held(flier));
+            final var pose = skinned.pose(held.get().bones(), flier.headless());
             shapes.forEach(shape -> shape.bent(pose));
             leaves.orElseThrow().bent(pose);
+            featured.orElseThrow().bent(pose);
         }
     }
 
     @Override
     public void drawn(final Pass pass, final Camera camera, final Flier flier) {
-        leafy.ifPresent(green -> green.drawn(pass, leaves.orElseThrow(), proxy.stands(flier), camera, 1, leaf));
+        if (held.isEmpty()) {
+            return;
+        }
+        final Mat4 stands = held.get().stands();
+        leafy.ifPresent(green -> green.drawn(pass, leaves.orElseThrow(), stands, camera, 1, leaf));
+        featured.ifPresent(all -> all.drawn(pass, camera, stands));
         for (int part = 0; look.isPresent() && part < shapes.size(); part++) {
             if (sorts.get(part) == Sort.SKIN) {
-                bare.orElseThrow().drawn(pass, shapes.get(part), proxy.stands(flier), camera, 1, new Vec3(1, 1, 1),
+                bare.orElseThrow().drawn(pass, shapes.get(part), stands, camera, 1, new Vec3(1, 1, 1),
                         worn.orElseThrow().place());
             } else {
-                look.get().drawn(pass, shapes.get(part), proxy.stands(flier), camera, 1, under);
+                look.get().drawn(pass, shapes.get(part), stands, camera, 1, under);
             }
         }
     }
@@ -136,6 +154,8 @@ public final class PersonFlier implements SelfDrawn {
         look.ifPresent(Looked::close);
         bare.ifPresent(Looked::close);
         leafy.ifPresent(Looked::close);
+        featured.ifPresent(Featured::close);
+        featured = Optional.empty();
         leaves.ifPresent(Shaped::close);
         leafy = Optional.empty();
         leaves = Optional.empty();

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>melons.innocent.walkers</groupId>
+        <artifactId>melons-walkers</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>walker-skeleton</artifactId>
+
+    <description>A person held by the engine's own simulated skeleton: its proportions from the person's sheet, each of the proxy's bones moved as the skeleton's part is, and the walks people walk by.</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>melons.innocent.walkers</groupId>
+            <artifactId>walker-sheet</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>melons.innocent.walkers</groupId>
+            <artifactId>walker-proxy</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.example.fxsuite.vulkan</groupId>
+            <artifactId>vk-drawing</artifactId>
+        </dependency>
+        <!-- last: the Life unit's jar carries copies of some of the engine's classes -->
+        <dependency>
+            <groupId>com.example.fxsuite</groupId>
+            <artifactId>fxsuite-life-body-shop</artifactId>
+            <version>${engine.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+</project>

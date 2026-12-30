@@ -13,7 +13,7 @@ public record Usual() {
                 new HumanSheet.Lengths(28.5, 24, 17.5, 24),
                 new HumanSheet.Widths(35, 17, 27, 20, 23, 17, 34, 20),
                 new HumanSheet.Head(22, 14.5, 18.5),
-                new HumanSheet.Thick(10, 8, 7, 15.5, 10));
+                new HumanSheet.Thick(10, 8, 7, 15.5, 10), new Humans.Female());
     }
 
     /** The usual man, 176 cm. */
@@ -23,6 +23,6 @@ public record Usual() {
                 new HumanSheet.Lengths(31, 26.5, 19, 26.5),
                 new HumanSheet.Widths(39, 17, 31, 22, 28, 20, 33, 21),
                 new HumanSheet.Head(23, 15.5, 19.5),
-                new HumanSheet.Thick(11.5, 9.5, 8, 16, 11));
+                new HumanSheet.Thick(11.5, 9.5, 8, 16, 11), new Humans.Male());
     }
 }

@@ -142,7 +142,7 @@ class ProxyWalkedOnTheCardTest {
         final ProxyFlier flier = new ProxyFlier(new People(who).proxy());
         final Aloft shown = new Aloft(new Vec3(across, ground.afoot() ? 0 : 60, 0), 0, going, 3, thrust);
         final Flier first = new Flier(shown, ground, flier.share(), false);
-        flier.bones(first);
+        flier.held(first);
         ground.strode = strode * flier.share();
         fliers.add(flier);
         told.add(first);
