@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>melons.innocent.walkers</groupId>
+    <artifactId>melons-walkers</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+
+    <description>
+        The melons' walkers: human figures, made here and drawn and moved by the engine (innocent-melons) as any
+        figure is. A person's sheet, the figures an engine goes by (walker-sheet); and their proxy, a plain figure
+        of a few pieces made from the sheet and nothing else, which stands in for them wherever the engine is at
+        work (walker-proxy); and that proxy walked by the engine as its bots are (walker-walk). The stored seed, the people made from it and what they wear are to come.
+    </description>
+
+    <properties>
+        <maven.compiler.release>25</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <engine.version>0.1.0-SNAPSHOT</engine.version>
+    </properties>
+
+    <modules>
+        <!-- a person's sheet: the figures an engine goes by, and the usual woman's and man's -->
+        <module>walker-sheet</module>
+        <!-- a person's proxy: a plain figure of a few pieces, made from the sheet and nothing else -->
+        <module>walker-proxy</module>
+        <!-- the stored seed: the standard body, its sliders, bones and weights, CC0 -->
+        <module>walker-seed</module>
+        <!-- people made from the seed by recipe, measured into their sheets, their skin as meshes that bend -->
+        <module>walker-body</module>
+        <!-- a proxy walked by the engine: the figure that draws itself, and a walk of its own -->
+        <module>walker-walk</module>
+    </modules>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>melons.innocent.walkers</groupId>
+                <artifactId>walker-sheet</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.walkers</groupId>
+                <artifactId>walker-proxy</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.walkers</groupId>
+                <artifactId>walker-seed</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.walkers</groupId>
+                <artifactId>walker-body</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.plants</groupId>
+                <artifactId>plants-leaf</artifactId>
+                <version>${engine.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.example.fxsuite.texture</groupId>
+                <artifactId>tx-materials</artifactId>
+                <version>${engine.version}</version>
+            </dependency>
+            <!-- the engine's: how big a body on two legs is; forms and meshes; the card -->
+            <dependency>
+                <groupId>melons.innocent.core</groupId>
+                <artifactId>core-posture</artifactId>
+                <version>${engine.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.example.fxsuite.vulkan</groupId>
+                <artifactId>vk-drawing</artifactId>
+                <version>${engine.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.example.fxsuite.vulkan</groupId>
+                <artifactId>vk-render</artifactId>
+                <version>${engine.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.example.fxsuite.vulkan</groupId>
+                <artifactId>vk-flight</artifactId>
+                <version>${engine.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.testkit</groupId>
+                <artifactId>tk-umbrella</artifactId>
+                <version>${engine.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.junit.jupiter</groupId>
+                <artifactId>junit-jupiter</artifactId>
+                <version>5.11.3</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <build>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-compiler-plugin</artifactId>
+                    <version>3.13.0</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.codehaus.mojo</groupId>
+                    <artifactId>exec-maven-plugin</artifactId>
+                    <version>3.6.3</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-surefire-plugin</artifactId>
+                    <version>3.5.2</version>
+                    <configuration>
+                        <!-- the tests that open the card are checked for what they leave unfreed -->
+                        <argLine>-Dorg.lwjgl.util.DebugAllocator=true --enable-native-access=ALL-UNNAMED</argLine>
+                    </configuration>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+    </build>
+</project>
