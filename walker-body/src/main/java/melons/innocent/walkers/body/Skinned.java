@@ -43,10 +43,14 @@ public record Skinned(Figure figure, HumanSheet sheet, boolean female) {
     public record Part(Sort sort, Mesh mesh, List<Follows> follows) {
     }
 
-    /** The skin, a mesh a sort; each point says where on a skin's picture it is, across and then up. */
+    /**
+     * The skin, a mesh a sort; each point says where on a skin's picture it is, across and then up, and third how
+     * thin the body is under it.
+     */
     public List<Part> parts() {
         final Standard standard = figure.standard();
         final Covering covering = new Covering(standard);
+        final Thin thin = new Thin(figure);
         final BitSet briefs = covering.briefs();
         final BitSet band = female ? covering.band() : new BitSet();
         final Map<Sort, Forming> forming = new EnumMap<>(Sort.class);
@@ -65,7 +69,8 @@ public record Skinned(Figure figure, HumanSheet sheet, boolean female) {
                 final double[] place = standard.place(places[corner]);
                 corners[corner] = known.computeIfAbsent(point * MANY + places[corner], any -> {
                     its.add(follows(point));
-                    return into.point(figure.at(point), figure.facing(point), new Vec3(place[0], place[1], 0));
+                    return into.point(figure.at(point), figure.facing(point), new Vec3(place[0], place[1],
+                            thin.of(point)));
                 });
             }
             for (int corner = 1; corner + 1 < corners.length; corner++) {

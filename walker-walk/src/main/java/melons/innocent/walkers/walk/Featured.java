@@ -18,6 +18,7 @@ import com.example.fxsuite.vulkan.term.Point;
 import com.example.fxsuite.vulkan.term.Real;
 import com.example.fxsuite.vulkan.term.Seen;
 import com.example.fxsuite.vulkan.term.Surface;
+import com.example.fxsuite.vulkan.term.Tint;
 import com.example.fxsuite.vulkan.view.Camera;
 import melons.innocent.walkers.body.Figure;
 import melons.innocent.walkers.body.Fitted;
@@ -36,13 +37,17 @@ final class Featured implements AutoCloseable {
 
     private static final double SHINE = 0.35;
     private static final double DULL = 0.08;
+    /** How much a told head of hair shines. */
+    private static final double SHEEN = 0.22;
 
     private final Looked whole;
     private final Looked cut;
+    private final Looked toned;
     private final List<Feature> features;
     private final List<Shaped> shapes = new ArrayList<>();
     private final List<Print> prints = new ArrayList<>();
     private final List<Copies> once = new ArrayList<>();
+    private final List<Shaped> caps = new ArrayList<>();
 
     /** {@code features}, fitted to {@code figure}, on {@code card}. */
     Featured(final Card card, final Laid laid, final Figure figure, final List<Feature> features) {
@@ -54,11 +59,20 @@ final class Featured implements AutoCloseable {
                 SHINE, SHINE), 60)));
         this.cut = new Looked(card, new Look(pictured, new Surface(worn.colour(), List.of(), new Colour(DULL, DULL,
                 DULL), 12).onlyWhere(worn.solid())));
+        // a head of hair told its colour: its picture, evened, says only how light each strand is
+        this.toned = new Looked(card, new Look(pictured, new Surface(new Tint().colour().scaled(worn.colour()
+                .evened()), List.of(), new Colour(SHEEN, SHEEN, SHEEN), 26)
+                .onlyWhere(worn.solid())));
         final Seed seed = new Seed();
         for (final Feature feature : features) {
             final Skinned.Part part = new Fitted(figure, seed, feature.folder()).part(Sort.HAIR, feature.cut());
             shapes.add(new Shaped(card, new Bending(laid.point(), part.mesh(), part.follows())));
-            final Seed.Pixels picture = seed.picture(feature.picture());
+            final Seed.Pixels painted = seed.picture(feature.picture());
+            final Seed.Pixels picture = feature.told().isPresent() ? new Strands(painted).evened() : painted;
+            if (feature.casts()) {
+                final Skinned.Part cap = new Capped(part, painted).part();
+                caps.add(new Shaped(card, new Bending(laid.point(), cap.mesh(), cap.follows())));
+            }
             final Print print = card.print(new Layers(picture.width(), picture.height(), List.of(picture.points())));
             prints.add(print);
             // what is cut out of a picture is solid all over to a ray: a lash would put the eye under it in the
@@ -71,13 +85,19 @@ final class Featured implements AutoCloseable {
     /** All of them bent as {@code pose} holds the body: card work, so in no pass. */
     void bent(final List<Mat4> pose) {
         shapes.forEach(shape -> shape.bent(pose));
+        caps.forEach(cap -> cap.bent(pose));
     }
 
     /** All of them drawn, the person standing as {@code stands} says. */
     void drawn(final Pass pass, final Camera camera, final Mat4 stands) {
+        if (pass.gathers()) {
+            // what casts for the hair stands for rays and is in no picture
+            caps.forEach(cap -> whole.drawn(pass, cap, stands, camera, 1, new Vec3(1, 1, 1)));
+        }
         for (int one = 0; one < shapes.size(); one++) {
-            (features.get(one).cut() ? cut : whole).drawn(pass, shapes.get(one), stands, camera, 1,
-                    new Vec3(1, 1, 1), once.get(one));
+            final Feature feature = features.get(one);
+            (feature.told().isPresent() ? toned : feature.cut() ? cut : whole).drawn(pass, shapes.get(one), stands,
+                    camera, 1, feature.told().orElse(new Vec3(1, 1, 1)), once.get(one));
         }
     }
 
@@ -85,7 +105,9 @@ final class Featured implements AutoCloseable {
     public void close() {
         once.forEach(Copies::close);
         shapes.forEach(Shaped::close);
+        caps.forEach(Shaped::close);
         prints.forEach(Print::close);
+        toned.close();
         whole.close();
         cut.close();
     }

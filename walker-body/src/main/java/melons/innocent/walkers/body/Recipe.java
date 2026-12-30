@@ -14,9 +14,10 @@ import java.util.Map;
  * @param height      how tall
  * @param proportions how far toward the ideal proportions, or away
  * @param mix         the standard bodies mixed, by name: african, asian, caucasian
+ * @param face        the sliders for the face that are off their middle, by name, and how much of each
  */
 public record Recipe(boolean female, double age, double muscle, double weight, double height, double proportions,
-                     Map<String, Double> mix) {
+                     Map<String, Double> mix, Map<String, Double> face) {
 
     private static final double HALF = 0.5;
     private static final double THIRD = 1.0 / 3;
@@ -26,10 +27,22 @@ public record Recipe(boolean female, double age, double muscle, double weight, d
             throw new IllegalArgumentException("adults only: an age is a half or more, not " + age);
         }
         mix = Map.copyOf(mix);
+        face = Map.copyOf(face);
         final double sum = mix.values().stream().mapToDouble(Double::doubleValue).sum();
         if (Math.abs(sum - 1) > 1e-6) {
             throw new IllegalArgumentException("a mix's shares add up to one, not " + sum);
         }
+    }
+
+    /** One with the standard face its body brings. */
+    public Recipe(final boolean female, final double age, final double muscle, final double weight,
+                  final double height, final double proportions, final Map<String, Double> mix) {
+        this(female, age, muscle, weight, height, proportions, mix, Map.of());
+    }
+
+    /** The same, with the face {@code sliders} say. */
+    public Recipe faced(final Map<String, Double> sliders) {
+        return new Recipe(female, age, muscle, weight, height, proportions, mix, sliders);
     }
 
     /** The usual body of its sex: every slider in the middle, the three standard bodies mixed alike. */
@@ -39,6 +52,6 @@ public record Recipe(boolean female, double age, double muscle, double weight, d
 
     /** The same, so tall. */
     public Recipe tall(final double high) {
-        return new Recipe(female, age, muscle, weight, high, proportions, mix);
+        return new Recipe(female, age, muscle, weight, high, proportions, mix, face);
     }
 }

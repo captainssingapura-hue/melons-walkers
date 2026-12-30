@@ -19,6 +19,8 @@ import com.example.fxsuite.vulkan.term.Pictured;
 import com.example.fxsuite.vulkan.term.Point;
 import com.example.fxsuite.vulkan.term.Real;
 import com.example.fxsuite.vulkan.term.Seen;
+import com.example.fxsuite.vulkan.term.Sunward;
+import com.example.fxsuite.vulkan.term.Upon;
 import com.example.fxsuite.vulkan.term.Tint;
 import com.example.fxsuite.vulkan.view.Camera;
 import com.example.fxsuite.texture.materials.Materials;
@@ -46,6 +48,12 @@ import java.util.Optional;
 public final class PersonFlier implements SelfDrawn {
 
     private static final double SHEEN = 0.12;
+    /** The colour light is once it has been through flesh, and how much of it shows at a turn and through. */
+    private static final double BLOOD_RED = 1.0;
+    private static final double BLOOD_GREEN = 0.3;
+    private static final double BLOOD_BLUE = 0.2;
+    private static final double TURNS = 4.5;
+    private static final double THROUGH = 0.5;
 
 
     private final Skinned skinned;
@@ -95,8 +103,21 @@ public final class PersonFlier implements SelfDrawn {
                 new Colour(0, 0, 0), 1))));
         final Laid pictured = laid.picturing(true);
         final Point on = new Seen().at();
-        bare = Optional.of(new Looked(card, new Look(pictured, new Surface(new Pictured(0, on.across(),
-                new Real(1).less(on.up())).colour(), List.of(), new Colour(SHEEN, SHEEN, SHEEN), 14))));
+        final Colour pictures = new Pictured(0, on.across(), new Real(1).less(on.up())).colour();
+        // how squarely the sun falls on a point, and how squarely it falls on its back
+        final Real falls = new Upon().out().dot(new Sunward().way());
+        final Real lit = falls.most(new Real(0));
+        // light goes a little way into skin and comes out red: most seen where light turns to shade
+        final Real turning = lit.raised(2).times(new Real(1).less(lit).raised(2)).times(TURNS);
+        final Colour soft = pictures.lit(new Colour(1, 1, 1).plus(new Colour(BLOOD_RED, BLOOD_GREEN, BLOOD_BLUE)
+                .scaled(turning)));
+        // and comes through what is thin, as an ear is, where the sun is behind it
+        final Colour through = pictures.lit(new Colour(BLOOD_RED, BLOOD_GREEN, BLOOD_BLUE)).lit(new Sunward().light())
+                .scaled(on.along().times(falls.times(-1).most(new Real(0))).times(THROUGH));
+        bare = Optional.of(new Looked(card, new Look(pictured, new Surface(soft, List.of(),
+                new Colour(SHEEN, SHEEN, SHEEN), 14).glowing(through, 1).asLight()
+                // skin is a little oily: seen at a glance it mirrors the sky faintly, which rims a cheek and a shoulder
+                .mirroring(new Colour(0.01, 0.01, 0.01)).glancing(new Colour(0.2, 0.2, 0.22)))));
         worn = Optional.of(card.print(new Layers(skin.width(), skin.height(), List.of(skin.points()))));
         featured = Optional.of(new Featured(card, laid, figure, features));
         final Skinned.Part garment = leafed.part();
