@@ -20,7 +20,10 @@ import com.example.fxsuite.vulkan.term.Real;
 import com.example.fxsuite.vulkan.term.Seen;
 import com.example.fxsuite.vulkan.term.Tint;
 import com.example.fxsuite.vulkan.view.Camera;
+import com.example.fxsuite.texture.materials.Materials;
+import com.example.fxsuite.texture.materials.Shades;
 import melons.innocent.walkers.body.Figure;
+import melons.innocent.walkers.body.Leafed;
 import melons.innocent.walkers.body.Skinned;
 import melons.innocent.walkers.proxy.Dress;
 import melons.innocent.walkers.seed.Seed;
@@ -42,6 +45,7 @@ public final class PersonFlier implements SelfDrawn {
 
     private static final double SHEEN = 0.12;
 
+
     private final Skinned skinned;
     private final Dress dress;
     private final ProxyFlier proxy;
@@ -51,6 +55,12 @@ public final class PersonFlier implements SelfDrawn {
     private Optional<Looked> look = Optional.empty();
     private Optional<Looked> bare = Optional.empty();
     private Optional<Print> worn = Optional.empty();
+    private Optional<Looked> leafy = Optional.empty();
+    private Optional<Shaped> leaves = Optional.empty();
+    private final Leafed leafed;
+    /** The green of the leaves worn, and the dark green of what is always covered under them. */
+    private final Vec3 leaf = new Vec3(0.3, 0.52, 0.19);
+    private final Vec3 under = new Vec3(0.1, 0.2, 0.08);
 
     /**
      * The person whose body is {@code figure}, measured into {@code sheet}, a woman's where {@code female}, wearing
@@ -60,6 +70,7 @@ public final class PersonFlier implements SelfDrawn {
                        final Dress dress) {
         this.skinned = new Skinned(figure, sheet, female);
         this.skin = skin;
+        this.leafed = new Leafed(figure, female);
         this.dress = dress;
         this.proxy = new ProxyFlier(new HumanProxy(sheet, dress));
     }
@@ -78,6 +89,9 @@ public final class PersonFlier implements SelfDrawn {
         bare = Optional.of(new Looked(card, new Look(pictured, new Surface(new Pictured(0, on.across(),
                 new Real(1).less(on.up())).colour(), List.of(), new Colour(SHEEN, SHEEN, SHEEN), 14))));
         worn = Optional.of(card.print(new Layers(skin.width(), skin.height(), List.of(skin.points()))));
+        final Skinned.Part garment = leafed.part();
+        leafy = Optional.of(new Looked(card, new Look(laid, new Shades().of(new Materials.LeafBlade()))));
+        leaves = Optional.of(new Shaped(card, new Bending(laid.point(), garment.mesh(), garment.follows())));
         for (final Skinned.Part part : skinned.parts()) {
             sorts.add(part.sort());
             shapes.add(new Shaped(card, new Bending(laid.point(), part.mesh(), part.follows())));
@@ -90,17 +104,19 @@ public final class PersonFlier implements SelfDrawn {
         if (look.isPresent()) {
             final var pose = skinned.pose(proxy.bones(flier), flier.headless());
             shapes.forEach(shape -> shape.bent(pose));
+            leaves.orElseThrow().bent(pose);
         }
     }
 
     @Override
     public void drawn(final Pass pass, final Camera camera, final Flier flier) {
+        leafy.ifPresent(green -> green.drawn(pass, leaves.orElseThrow(), proxy.stands(flier), camera, 1, leaf));
         for (int part = 0; look.isPresent() && part < shapes.size(); part++) {
             if (sorts.get(part) == Sort.SKIN) {
                 bare.orElseThrow().drawn(pass, shapes.get(part), proxy.stands(flier), camera, 1, new Vec3(1, 1, 1),
                         worn.orElseThrow().place());
             } else {
-                look.get().drawn(pass, shapes.get(part), proxy.stands(flier), camera, 1, dress.of(sorts.get(part)));
+                look.get().drawn(pass, shapes.get(part), proxy.stands(flier), camera, 1, under);
             }
         }
     }
@@ -119,6 +135,10 @@ public final class PersonFlier implements SelfDrawn {
     public void uncarded() {
         look.ifPresent(Looked::close);
         bare.ifPresent(Looked::close);
+        leafy.ifPresent(Looked::close);
+        leaves.ifPresent(Shaped::close);
+        leafy = Optional.empty();
+        leaves = Optional.empty();
         worn.ifPresent(Print::close);
         bare = Optional.empty();
         worn = Optional.empty();

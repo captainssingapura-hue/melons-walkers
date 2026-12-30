@@ -57,6 +57,16 @@
                 <artifactId>walker-body</artifactId>
                 <version>${project.version}</version>
             </dependency>
+            <dependency>
+                <groupId>melons.innocent.plants</groupId>
+                <artifactId>plants-leaf</artifactId>
+                <version>${engine.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.example.fxsuite.texture</groupId>
+                <artifactId>tx-materials</artifactId>
+                <version>${engine.version}</version>
+            </dependency>
             <!-- the engine's: how big a body on two legs is; forms and meshes; the card -->
             <dependency>
                 <groupId>melons.innocent.core</groupId>
