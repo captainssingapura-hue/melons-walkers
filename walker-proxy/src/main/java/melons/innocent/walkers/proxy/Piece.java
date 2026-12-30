@@ -10,11 +10,12 @@ import com.example.fxsuite.vulkan.space.Vec3;
  *
  * @param name   what part of the body it is
  * @param sort   which sort of piece, for its colour
+ * @param bone   which bone it follows
  * @param middle where its middle is
  * @param size   how big it is, across, up and along
  * @param round  whether it is a round column and no box
  */
-public record Piece(String name, Sort sort, Vec3 middle, Vec3 size, boolean round) {
+public record Piece(String name, Sort sort, Bone bone, Vec3 middle, Vec3 size, boolean round) {
 
     /** What takes a box one unit each way, or a drum one unit across and high, to where it is. */
     public Mat4 stands() {

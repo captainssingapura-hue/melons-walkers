@@ -13,7 +13,7 @@
         The melons' walkers: human figures, made here and drawn and moved by the engine (innocent-melons) as any
         figure is. A person's sheet, the figures an engine goes by (walker-sheet); and their proxy, a plain figure
         of a few pieces made from the sheet and nothing else, which stands in for them wherever the engine is at
-        work (walker-proxy). The stored seed, the people made from it and what they wear are to come.
+        work (walker-proxy); and that proxy walked by the engine as its bots are (walker-walk). The stored seed, the people made from it and what they wear are to come.
     </description>
 
     <properties>
@@ -27,6 +27,8 @@
         <module>walker-sheet</module>
         <!-- a person's proxy: a plain figure of a few pieces, made from the sheet and nothing else -->
         <module>walker-proxy</module>
+        <!-- a proxy walked by the engine: the figure that draws itself, and a walk of its own -->
+        <module>walker-walk</module>
     </modules>
 
     <dependencyManagement>
@@ -34,6 +36,11 @@
             <dependency>
                 <groupId>melons.innocent.walkers</groupId>
                 <artifactId>walker-sheet</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.walkers</groupId>
+                <artifactId>walker-proxy</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <!-- the engine's: how big a body on two legs is; forms and meshes; the card -->
@@ -53,6 +60,31 @@
                 <version>${engine.version}</version>
             </dependency>
             <dependency>
+                <groupId>com.example.fxsuite.vulkan</groupId>
+                <artifactId>vk-flight</artifactId>
+                <version>${engine.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.example.fxsuite.vulkan</groupId>
+                <artifactId>vk-onfoot</artifactId>
+                <version>${engine.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.testkit</groupId>
+                <artifactId>tk-ground</artifactId>
+                <version>${engine.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.testkit</groupId>
+                <artifactId>tk-umbrella</artifactId>
+                <version>${engine.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>melons.innocent.core</groupId>
+                <artifactId>core-scene</artifactId>
+                <version>${engine.version}</version>
+            </dependency>
+            <dependency>
                 <groupId>org.junit.jupiter</groupId>
                 <artifactId>junit-jupiter</artifactId>
                 <version>5.11.3</version>
@@ -67,6 +99,11 @@
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-compiler-plugin</artifactId>
                     <version>3.13.0</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.codehaus.mojo</groupId>
+                    <artifactId>exec-maven-plugin</artifactId>
+                    <version>3.6.3</version>
                 </plugin>
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
