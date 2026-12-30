@@ -9,7 +9,8 @@ Nothing in the engine is built on this project; demos and games to come are buil
   person, however fine, has one, and it is what the engine uses.
 
 - `walker-walk`: that proxy walked by the engine as its bots are (a simple gait whose feet are not planted, in the
-  air, on jets, seated and lying), and a walk on level ground: `mvn -o -q -pl walker-walk exec:java`, `-Dwalker=woman`.
+  air, on jets, seated and lying), and a walk on the engine's bench for umbrella objects, among a table, rooms, a spiral ramp and furniture to
+  sit and lie on: `mvn -o -q -pl walker-walk exec:java`, `-Dwalker=woman`.
 
 To come: the stored seed (a free body, its sliders, bones and skins, CC0 only), people made from it by recipe and held
 to their sheets, and clothes designed in code.

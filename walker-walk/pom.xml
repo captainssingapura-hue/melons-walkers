@@ -28,20 +28,8 @@
             <artifactId>vk-flight</artifactId>
         </dependency>
         <dependency>
-            <groupId>com.example.fxsuite.vulkan</groupId>
-            <artifactId>vk-onfoot</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>melons.innocent.testkit</groupId>
-            <artifactId>tk-ground</artifactId>
-        </dependency>
-        <dependency>
             <groupId>melons.innocent.testkit</groupId>
             <artifactId>tk-umbrella</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>melons.innocent.core</groupId>
-            <artifactId>core-scene</artifactId>
         </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>

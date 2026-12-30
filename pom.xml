@@ -65,23 +65,8 @@
                 <version>${engine.version}</version>
             </dependency>
             <dependency>
-                <groupId>com.example.fxsuite.vulkan</groupId>
-                <artifactId>vk-onfoot</artifactId>
-                <version>${engine.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>melons.innocent.testkit</groupId>
-                <artifactId>tk-ground</artifactId>
-                <version>${engine.version}</version>
-            </dependency>
-            <dependency>
                 <groupId>melons.innocent.testkit</groupId>
                 <artifactId>tk-umbrella</artifactId>
-                <version>${engine.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>melons.innocent.core</groupId>
-                <artifactId>core-scene</artifactId>
                 <version>${engine.version}</version>
             </dependency>
             <dependency>
