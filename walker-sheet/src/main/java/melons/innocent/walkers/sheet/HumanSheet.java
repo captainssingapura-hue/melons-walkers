@@ -1,5 +1,6 @@
 package melons.innocent.walkers.sheet;
 
+import com.example.fxsuite.taxonomy.Node;
 import melons.innocent.core.posture.Biped;
 
 import java.util.ArrayList;
@@ -17,9 +18,10 @@ import java.util.List;
  * @param widths  how wide and deep their trunk is
  * @param head    how big their head is
  * @param thick   how thick their neck and limbs are
+ * @param kind    which kind of person they are, a leaf of {@link Humans}
  */
 public record HumanSheet(String name, double tall, Heights heights, Lengths lengths, Widths widths, Head head,
-                         Thick thick) {
+                         Thick thick, Node kind) {
 
     /** A man of 188 cm is the engine's own figure: what a stride is reckoned from. */
     private static final double ENGINES = 188;

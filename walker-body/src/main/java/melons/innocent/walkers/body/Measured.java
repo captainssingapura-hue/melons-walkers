@@ -1,5 +1,6 @@
 package melons.innocent.walkers.body;
 
+import com.example.fxsuite.taxonomy.Node;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.walkers.proxy.Bone;
 import melons.innocent.walkers.sheet.HumanSheet;
@@ -18,20 +19,21 @@ public record Measured(Figure figure) {
     private static final double BAND = 2;
     private static final double OUT = 0.35;
 
-    /** Its sheet, called {@code name}. */
-    public HumanSheet sheet(final String name) {
+    /** Its sheet, called {@code name}, of the {@code kind} of person it is. */
+    public HumanSheet sheet(final String name, final Node kind) {
         final double shoulders = figure.head("upperarm01.L").y();
         final double hips = figure.head("upperleg01.L").y();
         final double neck = figure.head("neck01").y();
         final double eyes = figure.head("eye.L").y();
         final double span = shoulders - hips;
         final HumanSheet.Thick thick = new HumanSheet.Thick(
-                round("neck01", "head", point -> lead(point).startsWith("neck")),
+                round("neck01", "head", point -> by(point) == Bone.NECK),
                 round("upperarm01.L", "lowerarm01.L", point -> by(point) == Bone.LEFT_UPPER_ARM),
                 round("lowerarm01.L", "wrist.L", point -> by(point) == Bone.LEFT_FOREARM),
                 round("upperleg01.L", "lowerleg01.L", point -> by(point) == Bone.LEFT_THIGH),
                 round("lowerleg01.L", "foot.L", point -> by(point) == Bone.LEFT_SHIN));
-        final IntPredicate trunk = point -> by(point) == Bone.PELVIS || by(point) == Bone.CHEST;
+        final IntPredicate trunk = point -> by(point) == Bone.PELVIS || by(point) == Bone.ABDOMEN
+                || by(point) == Bone.CHEST;
         final double chin = neck + 0.45 * (eyes - neck);
         final IntPredicate head = point -> by(point) == Bone.HEAD && figure.at(point).y() > chin;
         return new HumanSheet(name, figure.tall(),
@@ -39,13 +41,13 @@ public record Measured(Figure figure) {
                         figure.head("foot.L").y()),
                 new HumanSheet.Lengths(between("upperarm01.L", "lowerarm01.L"), between("lowerarm01.L", "wrist.L"),
                         figure.tail("finger3-3.L").minus(figure.head("wrist.L")).length(),
-                        reach(point -> by(point) == Bone.LEFT_FOOT, 2)),
+                        reach(point -> by(point) == Bone.LEFT_FOOT || by(point) == Bone.LEFT_TOES, 2)),
                 new HumanSheet.Widths(2 * Math.abs(figure.head("upperarm01.L").x()) - 2 * OUT * thick.upperArm(),
                         Math.abs(figure.head("upperleg01.L").x() - figure.head("upperleg01.R").x()),
                         reach(at(trunk, hips + 0.72 * span), 0), reach(at(trunk, hips + 0.72 * span), 2),
                         reach(at(trunk, hips + 0.42 * span), 0), reach(at(trunk, hips + 0.42 * span), 2),
                         reach(at(trunk, hips), 0), reach(at(trunk, hips), 2)),
-                new HumanSheet.Head(figure.tall() - chin, reach(head, 0), reach(head, 2)), thick);
+                new HumanSheet.Head(figure.tall() - chin, reach(head, 0), reach(head, 2)), thick, kind);
     }
 
     /** The proxy's bone the point numbered {@code point} goes with most. */

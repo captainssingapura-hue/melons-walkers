@@ -36,7 +36,7 @@ record Upper(HumanSheet sheet) {
         final double top = sheet.heights().shoulders() + OVER;
         all.add(block("pelvis", Sort.BOTTOM, Bone.PELVIS, low, belt, sheet.widths().pelvis(),
                 sheet.widths().pelvisDeep()));
-        all.add(block("waist", Sort.TOP, Bone.CHEST, belt, ribs, sheet.widths().waist(), sheet.widths().waistDeep()));
+        all.add(block("waist", Sort.TOP, Bone.ABDOMEN, belt, ribs, sheet.widths().waist(), sheet.widths().waistDeep()));
         all.add(block("chest", Sort.TOP, Bone.CHEST, ribs, top, sheet.widths().chest(), sheet.widths().chestDeep()));
     }
 
@@ -44,7 +44,7 @@ record Upper(HumanSheet sheet) {
         final HumanSheet.Head head = sheet.head();
         final double chin = sheet.tall() - head.tall();
         final double neck = sheet.thick().neck();
-        all.add(new Piece("neck", Sort.SKIN, Bone.HEAD, new Vec3(0,
+        all.add(new Piece("neck", Sort.SKIN, Bone.NECK, new Vec3(0,
                 (sheet.heights().shoulders() + chin) / 2 + OVER / 2, 0),
                 new Vec3(neck, chin - sheet.heights().shoulders() + OVER, neck), true));
         final double hairline = sheet.tall() - head.tall() * 0.22;
@@ -72,7 +72,7 @@ record Upper(HumanSheet sheet) {
         all.add(new Piece(which + "forearm", Sort.SKIN, side < 0 ? Bone.LEFT_FOREARM : Bone.RIGHT_FOREARM,
                 new Vec3(across, (elbow + wrist) / 2, 0),
                 new Vec3(sheet.thick().forearm(), elbow - wrist, sheet.thick().forearm()), true));
-        all.add(new Piece(which + "hand", Sort.SKIN, side < 0 ? Bone.LEFT_FOREARM : Bone.RIGHT_FOREARM,
+        all.add(new Piece(which + "hand", Sort.SKIN, side < 0 ? Bone.LEFT_HAND : Bone.RIGHT_HAND,
                 new Vec3(across, wrist - sheet.lengths().hand() / 2, 0),
                 new Vec3(FLAT, sheet.lengths().hand(), PALM), false));
     }

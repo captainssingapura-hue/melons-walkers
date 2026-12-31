@@ -4,6 +4,7 @@ import melons.innocent.walkers.seed.Seed;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.TreeMap;
 
 /**
  * The standard body moved point by point as a recipe says. Every slider is a file of points and how far each moves;
@@ -39,6 +40,7 @@ public record Slid(Seed seed, Standard standard) {
                 moved(body, "macrodetails/height/" + one.name(), one.amount()));
         times(built, between(recipe.proportions(), "uncommonproportions", "", "idealproportions")).forEach(one ->
                 moved(body, "macrodetails/proportions/" + one.name(), one.amount()));
+        new TreeMap<>(recipe.face()).forEach((slider, amount) -> moved(body, slider, amount));
         return body;
     }
 

@@ -12,6 +12,10 @@ The pictures under `skins/` are the skins of MakeHuman's system assets pack, eac
 `makehuman_system` under CC0, here as JPEG pictures 2,048 points square:
 https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html
 
+The folders `eyes/`, `eyebrows/`, `eyelashes/` and `hair/` are MakeHuman's own eyes, brows, lashes and ten
+heads of hair: each a shape (`shape.obj`), how it is fitted to the standard body (`fit.txt`, MakeHuman's clothes
+file) and its picture. Each fitting file says in its own first lines that the asset was released as CC0.
+
 MPFB's licence file puts its base mesh, its targets and its rigs under CC0 1.0:
 https://github.com/makehumancommunity/mpfb2/blob/master/LICENSE.md
 

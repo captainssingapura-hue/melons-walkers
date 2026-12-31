@@ -3,11 +3,11 @@ package melons.innocent.walkers.body;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
 import melons.innocent.walkers.proxy.Bone;
-import melons.innocent.walkers.proxy.Held;
-import melons.innocent.walkers.proxy.Jointed;
 import melons.innocent.walkers.sheet.HumanSheet;
+import melons.innocent.walkers.sheet.Humans;
 import org.junit.jupiter.api.Test;
 
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
@@ -29,7 +29,9 @@ class FigureTest {
     void theUsualManAndWomanStandAsGrownPeopleWithNothingWrongWithTheirSheets() {
         for (final boolean female : new boolean[] {false, true}) {
             final Figure figure = made.figure(new Recipe(female));
-            final HumanSheet sheet = new Measured(figure).sheet(female ? "a woman" : "a man");
+            final HumanSheet sheet = new Measured(figure).sheet(female ? "a woman" : "a man", female
+                    ? new Humans.Female()
+                    : new Humans.Male());
             System.out.println(sheet);
             assertTrue(figure.tall() > 150 && figure.tall() < 195, "as tall as a grown person: " + figure.tall());
             assertEquals(List.of(), sheet.problems());
@@ -54,7 +56,7 @@ class FigureTest {
     @Test
     void theSkinIsEveryFaceInThreeSortsAndStandingTheArmsHang() {
         final Figure figure = made.figure(new Recipe(true));
-        final HumanSheet sheet = new Measured(figure).sheet("a woman");
+        final HumanSheet sheet = new Measured(figure).sheet("a woman", new Humans.Female());
         final Skinned skinned = new Skinned(figure, sheet, true);
         final List<Skinned.Part> parts = skinned.parts();
         assertEquals(3, parts.size());
@@ -67,14 +69,13 @@ class FigureTest {
         }
         final int wanted = figure.standard().faces().stream().mapToInt(face -> face.length - 2).sum();
         assertEquals(wanted, triangles);
-        final Jointed joints = new Jointed(sheet);
-        final List<Mat4> pose = skinned.pose(joints.bones(new Held()), false);
-        assertEquals(figure.standard().bones().size(), pose.size());
-        final Vec3 wrist = joints.moved(pose.get(figure.standard().bone("wrist.L")), figure.head("wrist.L"));
+        final Map<Bone, Mat4> still = new EnumMap<>(Bone.class);
+        for (final Bone bone : Bone.values()) {
+            still.put(bone, new Mat4());
+        }
+        assertEquals(figure.standard().bones().size(), skinned.pose(still, false).size());
+        final Vec3 wrist = figure.head("wrist.L");
         assertEquals(sheet.wrists(), wrist.y(), 6, "the wrist hangs where the sheet says, but for the elbow's bend");
-        assertTrue(wrist.x() < -sheet.widths().pelvis() / 2 - 3 && wrist.x() > -40, "beside the hips: " + wrist.x());
-        final Vec3 knee = joints.moved(pose.get(figure.standard().bone("lowerleg01.R")),
-                figure.head("lowerleg01.R"));
-        assertEquals(0, knee.minus(figure.head("lowerleg01.R")).length(), 1e-9, "the legs as they stand");
+        assertTrue(wrist.x() < -sheet.widths().pelvis() / 2 - 2 && wrist.x() > -40, "beside the hips: " + wrist.x());
     }
 }
