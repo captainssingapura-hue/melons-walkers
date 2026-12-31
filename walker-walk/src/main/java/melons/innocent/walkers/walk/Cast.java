@@ -54,7 +54,7 @@ public record Cast(String name, Recipe recipe, String skin, Walk walk, String ha
     private List<Feature> features() {
         final List<Feature> all = new ArrayList<>(List.of(
                 // an eye has a clear shell over its iris, which its picture leaves empty: cut out, so the iris shows
-                new Feature("eyes/high-poly", "eyes/" + eyes + ".png", true),
+                new Feature("eyes/high-poly", "eyes/" + eyes + ".png", true).wetted(),
                 // brows are a darker shade of the hair, and lashes darker still
                 new Feature("eyebrows/eyebrow001", "eyebrows/eyebrow001/colour.png", true,
                         Optional.of(haired.times(BROWS))),

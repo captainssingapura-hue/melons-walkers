@@ -15,6 +15,7 @@ import com.example.fxsuite.vulkan.term.Surface;
 import com.example.fxsuite.vulkan.space.Mat4;
 import com.example.fxsuite.vulkan.space.Vec3;
 import com.example.fxsuite.vulkan.term.Colour;
+import com.example.fxsuite.vulkan.term.Embossed;
 import com.example.fxsuite.vulkan.term.Pictured;
 import com.example.fxsuite.vulkan.term.Point;
 import com.example.fxsuite.vulkan.term.Real;
@@ -47,7 +48,13 @@ import java.util.Optional;
  */
 public final class PersonFlier implements SelfDrawn {
 
-    private static final double SHEEN = 0.12;
+    private static final double SHEEN = 0.34;
+    /**
+     * How much higher the lightest of the skin's picture stands than its darkest, centimetres, unless
+     * {@code -Dwalker.skin.fine=} says; and how much of the skin a pixel may cover, centimetres, and still tell.
+     */
+    private static final String FINE = "0.22";
+    private static final double TOLD_APART = 0.12;
     /** The colour light is once it has been through flesh, and how much of it shows at a turn and through. */
     private static final double BLOOD_RED = 1.0;
     private static final double BLOOD_GREEN = 0.3;
@@ -104,6 +111,7 @@ public final class PersonFlier implements SelfDrawn {
         final Laid pictured = laid.picturing(true);
         final Point on = new Seen().at();
         final Colour pictures = new Pictured(0, on.across(), new Real(1).less(on.up())).colour();
+        final double fine = Double.parseDouble(System.getProperty("walker.skin.fine", FINE));
         // how squarely the sun falls on a point, and how squarely it falls on its back
         final Real falls = new Upon().out().dot(new Sunward().way());
         final Real lit = falls.most(new Real(0));
@@ -115,9 +123,13 @@ public final class PersonFlier implements SelfDrawn {
         final Colour through = pictures.lit(new Colour(BLOOD_RED, BLOOD_GREEN, BLOOD_BLUE)).lit(new Sunward().light())
                 .scaled(on.along().times(falls.times(-1).most(new Real(0))).times(THROUGH));
         bare = Optional.of(new Looked(card, new Look(pictured, new Surface(soft, List.of(),
-                new Colour(SHEEN, SHEEN, SHEEN), 14).glowing(through, 1).asLight()
+                new Colour(SHEEN, SHEEN, SHEEN), 30).glowing(through, 1).asLight()
                 // light spreads under skin: said beside its colour, for whoever makes the picture to spread
                 .scattering(1)
+                // and its fine surface is only said: where its picture is darker, as in a pore or a crease, it
+                // lies lower, as far as a pixel is fine enough to tell
+                .facing(new Embossed(pictures.evened().times(fine).times(new Real(1).less(new Seen().covers()
+                        .over(TOLD_APART)).held(0, 1))).facing())
                 // skin is a little oily: seen at a glance it mirrors the sky faintly, which rims a cheek and a shoulder
                 .mirroring(new Colour(0.01, 0.01, 0.01)).glancing(new Colour(0.2, 0.2, 0.22)))));
         worn = Optional.of(card.print(new Layers(skin.width(), skin.height(), List.of(skin.points()))));

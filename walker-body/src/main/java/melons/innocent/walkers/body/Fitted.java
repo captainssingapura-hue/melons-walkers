@@ -40,6 +40,9 @@ public record Fitted(Figure figure, Seed seed, String folder) {
             }
         }
         final Vec3[] facings = faced(placed, faces);
+        // a point says, third, how high in the piece it is: nothing at its foot, one at its top
+        final double foot = placed.stream().mapToDouble(Vec3::y).min().orElse(0);
+        final double tall = Math.max(1e-9, placed.stream().mapToDouble(Vec3::y).max().orElse(1) - foot);
         final Forming forming = new Forming(new Vec3(0, figure.tall(), 0));
         final List<Follows> follows = new ArrayList<>();
         for (int side = 0; side < (both ? 2 : 1); side++) {
@@ -52,7 +55,8 @@ public record Fitted(Figure figure, Seed seed, String folder) {
                     final Vec3 facing = facings[point].times(side == 0 ? 1 : -1);
                     corners[corner] = known.computeIfAbsent(point * (1L << 24) + face[corner][1], any -> {
                         follows.add(followed.get(point));
-                        return forming.point(placed.get(point), facing, new Vec3(place[0], place[1], 0));
+                        return forming.point(placed.get(point), facing, new Vec3(place[0], place[1],
+                                (placed.get(point).y() - foot) / tall));
                     });
                 }
                 for (int corner = 1; corner + 1 < corners.length; corner++) {

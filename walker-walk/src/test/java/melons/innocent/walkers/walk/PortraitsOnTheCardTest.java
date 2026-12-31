@@ -53,6 +53,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  */
 class PortraitsOnTheCardTest {
 
+    /** A face truly lit, seen from so far round and down, with its light spread or not. */
+    private record Bright(String name, double round, double down, boolean spread) {
+    }
+
     private static final int WIDTH = 1280;
     private static final int HEIGHT = 480;
 
@@ -153,9 +157,13 @@ class PortraitsOnTheCardTest {
                 }
                 // and truly lit, a face close to, as it is and with its light spread under the skin
                 final Daylight truly = new Truly().set(day.light().sunHigh(), day.light().sunRound(), false);
-                final Camera close = new Orbit(new Vec3(225, 163, 6), 160, 0, 48).camera(22, 5);
                 try (Developing developing = new Developing(card)) {
-                    for (final boolean spread : List.of(false, true)) {
+                    // as it is and spread, from a little to one side; and from two ways the sun may glint off it
+                    for (final Bright bright : List.of(new Bright("plain", 160, 0, false), new Bright("spread", 160,
+                            0, true), new Bright("glint", 215, -14, true), new Bright("glint-2", 120, -14, true))) {
+                        final boolean spread = bright.spread();
+                        final Camera close = new Orbit(new Vec3(225, 163, 6), bright.round(), bright.down(), 48)
+                                .camera(22, 5);
                         developing.told(canvas, new Asked.Brightness(true, true, 0, 0), truly.light());
                         if (spread) {
                             developing.spreading(close, canvas.height());
@@ -171,7 +179,7 @@ class PortraitsOnTheCardTest {
                                 Shadowing.RAYS, new Beam(new Vec3(0, 0, 0), truly.light().sunTowards(), 1600, 1600),
                                 standing, standing.andThen(Pass::laidOver));
                         ImageIO.write(new Picture(canvas.width(), canvas.pixels()).image(), "png",
-                                folder.resolve("portraits-bright-" + (spread ? "spread" : "plain") + ".png").toFile());
+                                folder.resolve("portraits-bright-" + bright.name() + ".png").toFile());
                     }
                     developing.told(canvas, new Asked.Brightness(), truly.light());
                 }

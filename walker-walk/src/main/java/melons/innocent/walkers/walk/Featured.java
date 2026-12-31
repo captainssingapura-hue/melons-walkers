@@ -39,10 +39,15 @@ final class Featured implements AutoCloseable {
     private static final double DULL = 0.08;
     /** How much a told head of hair shines. */
     private static final double SHEEN = 0.22;
+    /** How bright an eye's highlight is; how high in the eye the lid's shade begins, and how much it takes. */
+    private static final double WET = 0.9;
+    private static final double LID = 0.62;
+    private static final double SHADED = 0.35;
 
     private final Looked whole;
     private final Looked cut;
     private final Looked toned;
+    private final Looked wet;
     private final List<Feature> features;
     private final List<Shaped> shapes = new ArrayList<>();
     private final List<Print> prints = new ArrayList<>();
@@ -62,7 +67,12 @@ final class Featured implements AutoCloseable {
         // a head of hair told its colour: its picture, evened, says only how light each strand is
         this.toned = new Looked(card, new Look(pictured, new Surface(new Tint().colour().scaled(worn.colour()
                 .evened()), List.of(), new Colour(SHEEN, SHEEN, SHEEN), 26)
-                .onlyWhere(worn.solid())));
+                .glowing(new StrandShine().shine(worn.colour().evened()), 1).asLight().onlyWhere(worn.solid())));
+        // an eye is wet: a sharp highlight, the sky in it at a glance, and the lid's shade over its top
+        final Real lidded = new Real(1).less(on.along().less(new Real(LID)).over(1 - LID).held(0, 1).times(SHADED));
+        this.wet = new Looked(card, new Look(pictured, new Surface(worn.colour().scaled(lidded), List.of(),
+                new Colour(WET, WET, WET), 320).mirroring(new Colour(0.07, 0.07, 0.08))
+                .glancing(new Colour(0.5, 0.5, 0.55)).onlyWhere(worn.solid())));
         final Seed seed = new Seed();
         for (final Feature feature : features) {
             final Skinned.Part part = new Fitted(figure, seed, feature.folder()).part(Sort.HAIR, feature.cut());
@@ -96,8 +106,9 @@ final class Featured implements AutoCloseable {
         }
         for (int one = 0; one < shapes.size(); one++) {
             final Feature feature = features.get(one);
-            (feature.told().isPresent() ? toned : feature.cut() ? cut : whole).drawn(pass, shapes.get(one), stands,
-                    camera, 1, feature.told().orElse(new Vec3(1, 1, 1)), once.get(one));
+            final Looked with = feature.wet() ? wet : feature.told().isPresent() ? toned : feature.cut() ? cut : whole;
+            with.drawn(pass, shapes.get(one), stands, camera, 1, feature.told().orElse(new Vec3(1, 1, 1)),
+                    once.get(one));
         }
     }
 
@@ -107,6 +118,7 @@ final class Featured implements AutoCloseable {
         shapes.forEach(Shaped::close);
         caps.forEach(Shaped::close);
         prints.forEach(Print::close);
+        wet.close();
         toned.close();
         whole.close();
         cut.close();
