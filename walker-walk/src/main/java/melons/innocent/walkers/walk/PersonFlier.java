@@ -7,6 +7,7 @@ import com.example.fxsuite.vulkan.flight.Flier;
 import com.example.fxsuite.vulkan.flight.SelfDrawn;
 import com.example.fxsuite.vulkan.form.Bending;
 import com.example.fxsuite.vulkan.form.Layers;
+import com.example.fxsuite.vulkan.render.Bender;
 import com.example.fxsuite.vulkan.render.Looked;
 import com.example.fxsuite.vulkan.render.Shaped;
 import com.example.fxsuite.vulkan.shade.Laid;
@@ -37,6 +38,7 @@ import melons.innocent.walkers.sheet.HumanSheet;
 import melons.innocent.walkers.skeleton.Walk;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -79,6 +81,7 @@ public final class PersonFlier implements SelfDrawn {
     private final Figure figure;
     private final List<Feature> features;
     private Optional<Featured> featured = Optional.empty();
+    private Optional<Bender> bender = Optional.empty();
     /** The green of the leaves worn, and the dark green of what is always covered under them. */
     private final Vec3 leaf = new Vec3(0.3, 0.52, 0.19);
     private final Vec3 under = new Vec3(0.1, 0.2, 0.08);
@@ -133,13 +136,16 @@ public final class PersonFlier implements SelfDrawn {
                 // skin is a little oily: seen at a glance it mirrors the sky faintly, which rims a cheek and a shoulder
                 .mirroring(new Colour(0.01, 0.01, 0.01)).glancing(new Colour(0.2, 0.2, 0.22)))));
         worn = Optional.of(card.print(new Layers(skin.width(), skin.height(), List.of(skin.points()))));
-        featured = Optional.of(new Featured(card, laid, figure, features));
+        // bent by the card itself, all of a person's forms in one go, unless -Dwalker.bent=java says in Java
+        bender = "java".equals(System.getProperty("walker.bent", "card")) ? Optional.empty()
+                : Optional.of(new Bender(card, laid.point()));
+        featured = Optional.of(new Featured(card, laid, figure, features, bender));
         final Skinned.Part garment = leafed.part();
         leafy = Optional.of(new Looked(card, new Look(laid, new Shades().of(new Materials.LeafBlade()))));
-        leaves = Optional.of(new Shaped(card, new Bending(laid.point(), garment.mesh(), garment.follows())));
+        leaves = Optional.of(bound(card, new Bending(laid.point(), garment.mesh(), garment.follows())));
         for (final Skinned.Part part : skinned.parts()) {
             sorts.add(part.sort());
-            shapes.add(new Shaped(card, new Bending(laid.point(), part.mesh(), part.follows())));
+            shapes.add(bound(card, new Bending(laid.point(), part.mesh(), part.follows())));
         }
     }
 
@@ -150,10 +156,20 @@ public final class PersonFlier implements SelfDrawn {
             // held once here, before the picture: what is drawn then stands as this found it
             held = Optional.of(proxy.held(flier));
             final var pose = skinned.pose(held.get().bones(), flier.headless());
-            shapes.forEach(shape -> shape.bent(pose));
-            leaves.orElseThrow().bent(pose);
-            featured.orElseThrow().bent(pose);
+            final List<Shaped> all = new ArrayList<>(shapes);
+            all.add(leaves.orElseThrow());
+            all.addAll(featured.orElseThrow().forms());
+            if (bender.isPresent()) {
+                bender.get().bent(all, Collections.nCopies(all.size(), pose));
+            } else {
+                all.forEach(shape -> shape.bent(pose));
+            }
         }
+    }
+
+    /** {@code bending} on the card, to be bent by the card where it is to be, else in Java. */
+    private Shaped bound(final Card card, final Bending bending) {
+        return bender.map(by -> new Shaped(card, bending, by)).orElseGet(() -> new Shaped(card, bending));
     }
 
     @Override
@@ -198,6 +214,9 @@ public final class PersonFlier implements SelfDrawn {
         bare = Optional.empty();
         worn = Optional.empty();
         shapes.forEach(Shaped::close);
+        shapes.clear();
+        bender.ifPresent(Bender::close);
+        bender = Optional.empty();
         shapes.clear();
         sorts.clear();
         look = Optional.empty();

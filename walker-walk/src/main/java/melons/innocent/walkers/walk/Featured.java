@@ -6,6 +6,7 @@ import com.example.fxsuite.vulkan.device.Pass;
 import com.example.fxsuite.vulkan.device.Print;
 import com.example.fxsuite.vulkan.form.Bending;
 import com.example.fxsuite.vulkan.form.Layers;
+import com.example.fxsuite.vulkan.render.Bender;
 import com.example.fxsuite.vulkan.render.Looked;
 import com.example.fxsuite.vulkan.render.Shaped;
 import com.example.fxsuite.vulkan.shade.Laid;
@@ -28,6 +29,7 @@ import melons.innocent.walkers.seed.Seed;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * A person's eyes, brows, lashes and hair on the card: each fitted to their body, bending with it, and wearing its
@@ -55,7 +57,8 @@ final class Featured implements AutoCloseable {
     private final List<Shaped> caps = new ArrayList<>();
 
     /** {@code features}, fitted to {@code figure}, on {@code card}. */
-    Featured(final Card card, final Laid laid, final Figure figure, final List<Feature> features) {
+    Featured(final Card card, final Laid laid, final Figure figure, final List<Feature> features,
+             final Optional<Bender> bender) {
         this.features = List.copyOf(features);
         final Laid pictured = laid.picturing(true);
         final Point on = new Seen().at();
@@ -76,12 +79,12 @@ final class Featured implements AutoCloseable {
         final Seed seed = new Seed();
         for (final Feature feature : features) {
             final Skinned.Part part = new Fitted(figure, seed, feature.folder()).part(Sort.HAIR, feature.cut());
-            shapes.add(new Shaped(card, new Bending(laid.point(), part.mesh(), part.follows())));
+            shapes.add(bound(card, new Bending(laid.point(), part.mesh(), part.follows()), bender));
             final Seed.Pixels painted = seed.picture(feature.picture());
             final Seed.Pixels picture = feature.told().isPresent() ? new Strands(painted).evened() : painted;
             if (feature.casts()) {
                 final Skinned.Part cap = new Capped(part, painted).part();
-                caps.add(new Shaped(card, new Bending(laid.point(), cap.mesh(), cap.follows())));
+                caps.add(bound(card, new Bending(laid.point(), cap.mesh(), cap.follows()), bender));
             }
             final Print print = card.print(new Layers(picture.width(), picture.height(), List.of(picture.points())));
             prints.add(print);
@@ -92,10 +95,16 @@ final class Featured implements AutoCloseable {
         }
     }
 
-    /** All of them bent as {@code pose} holds the body: card work, so in no pass. */
-    void bent(final List<Mat4> pose) {
-        shapes.forEach(shape -> shape.bent(pose));
-        caps.forEach(cap -> cap.bent(pose));
+    /** {@code bending} on the card, to be bent by {@code bender} where there is one, else in Java. */
+    private Shaped bound(final Card card, final Bending bending, final Optional<Bender> bender) {
+        return bender.map(by -> new Shaped(card, bending, by)).orElseGet(() -> new Shaped(card, bending));
+    }
+
+    /** Every form of theirs that bends with the body: what is drawn, and what only casts. */
+    List<Shaped> forms() {
+        final List<Shaped> all = new ArrayList<>(shapes);
+        all.addAll(caps);
+        return all;
     }
 
     /** All of them drawn, the person standing as {@code stands} says. */

@@ -65,7 +65,7 @@ class PortraitsOnTheCardTest {
     private final List<Double> strides = new ArrayList<>();
 
     /** What grounds a figure, said outright. */
-    private static final class Said implements Grounding {
+    static final class Said implements Grounding {
 
         private final boolean afoot;
         private final Optional<Reposed> reposed;
